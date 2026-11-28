@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>인형뽑기 대작전</title>
+<meta name="theme-color" content="#ffd6e8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="loading"><div class="spinner">🧸</div><p>인형들을 불러오는 중…</p></div>
+
+<header id="hud" class="hidden">
+  <button id="hudBack" class="hbtn">◀ 오락실</button>
+  <div class="who"><div id="hudAvatar"></div><b id="hudName"></b></div>
+  <div class="money">
+    <span class="pill">🪙 <b id="hudCoins">0</b></span>
+    <span class="pill">⭐ <b id="hudStars">0</b></span>
+    <button id="hudPiggy" class="pill">🐷 <b id="hudBank">0</b></button>
+  </div>
+</header>
+
+<main id="app">
+  <section id="scr-title" class="screen">
+    <div id="titleBg"></div>
+    <div id="titleLogo"></div>
+    <div class="titlebtns">
+      <button id="btnStart" class="big pulse">시작하기 ▶</button>
+      <button id="btnParent" class="link">부모님 메뉴</button>
+    </div>
+  </section>
+
+  <section id="scr-select" class="screen">
+    <h1>누가 플레이할까요?</h1>
+    <div class="pick">
+      <button class="pcard" data-p="jia"><div class="pimg"></div><b>지아</b><small>예비 1학년 · 주인공</small><span class="pinfo"></span></button>
+      <button class="pcard" data-p="jian"><div class="pimg"></div><b>지안</b><small>3학년 · 언니</small><span class="pinfo"></span></button>
+    </div>
+  </section>
+
+  <section id="scr-lobby" class="screen bgscreen">
+    <div class="panel lobbytop">
+      <h2>🎪 오락실</h2>
+      <p id="pityInfo" class="sub"></p>
+    </div>
+    <div id="machineList" class="machines"></div>
+    <nav class="dock">
+      <button data-go="bank"><span>🏦</span>엄마·아빠 은행</button>
+      <button data-go="shelf"><span>🧸</span>진열장</button>
+      <button data-go="book"><span>📖</span>도감</button>
+      <button data-go="exchange"><span>🔄</span>교환소</button>
+    </nav>
+  </section>
+
+  <section id="scr-bank" class="screen bgscreen">
+    <div class="bankwrap">
+      <div class="panel banker">
+        <div id="bankerFace"></div>
+        <div>
+          <b id="bankerName">엄마 은행</b>
+          <p id="bankerSay" class="bubble"></p>
+          <div class="crow left">
+            <button class="mini bankerbtn" data-b="mom">👩 엄마 은행</button>
+            <button class="mini bankerbtn" data-b="dad">🧔 아빠 은행</button>
+          </div>
+        </div>
+      </div>
+      <div id="subjChips" class="chips"></div>
+      <div id="quizCard" class="panel qcard"></div>
+    </div>
+  </section>
+
+  <section id="scr-machine" class="screen">
+    <h2 id="machineTitle" class="mtitle"></h2>
+    <div id="machineStage" class="mstage"></div>
+    <div id="machineCtrl" class="mctrl"></div>
+  </section>
+
+  <section id="scr-shelf" class="screen bgscreen">
+    <div class="panel"><h2>🧸 나의 진열장</h2><p id="shelfCount" class="sub"></p></div>
+    <div id="shelfGrid"></div>
+  </section>
+
+  <section id="scr-book" class="screen bgscreen">
+    <div class="panel"><h2>📖 인형 도감</h2><p id="bookProgress" class="sub"></p></div>
+    <div id="bookTabs" class="chips"></div>
+    <div id="bookGrid" class="panel grid9"></div>
+  </section>
+
+  <section id="scr-exchange" class="screen bgscreen">
+    <div class="panel"><h2>🔄 인형 교환소</h2>
+      <p class="sub">같은 인형 <b>3개</b>를 합치면 한 등급 높은 인형으로! 남는 인형은 <b id="exSib">언니</b>에게 선물할 수도 있어요.</p></div>
+    <div id="exList" class="panel"></div>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden"><div class="mbox"><button class="mclose" aria-label="닫기">✕</button><div class="mbody"></div></div></div>
+<div id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script src="js/assets.js"></script>
+<script src="js/data.js"></script>
+<script src="data/quiz.js"></script>
+<script src="js/store.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/machines.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
