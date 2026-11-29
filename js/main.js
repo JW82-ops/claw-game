@@ -129,18 +129,14 @@ function openMachine(id, opts = {}) {
   $('#machineTitle').textContent = MACHINES[id].name + (opts.boss ? ' ✨' : '');
   const stage = $('#machineStage'), ctrl = $('#machineCtrl');
   stage.className = 'mstage ' + id;
-  const use3D = (id === 'crane' || id === 'boss') && window.startCrane3D && webglOK();
-  $('#machineTitle').style.display = use3D ? 'none' : '';
-  if (use3D) {
+  const big = id === 'crane' || id === 'boss';
+  $('#machineTitle').style.display = big ? 'none' : '';
+  if (big) {
     stage.classList.add('is3d');
-    try { MACHINE_STOP = window.startCrane3D(stage, ctrl, opts) || null; return; } catch (e) { console.warn('3D 실패, 2D로 전환', e); }
+    try { MACHINE_STOP = window.startCrane25D(stage, ctrl, opts) || null; return; } catch (e) { console.warn('크레인 화면 오류, 기본 화면으로 전환', e); }
   }
   const starters = { crane: startCrane, gacha: startGacha, string: startString, boss: startCrane };
   MACHINE_STOP = starters[id](stage, ctrl, opts) || null;
-}
-
-function webglOK() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
 }
 
 // ---------- 레전드 보스: 퀴즈 3연속 ----------
