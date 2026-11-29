@@ -291,7 +291,9 @@ function startGacha(stage, ctrl) {
 // ---------- 3. 줄 자르기 ----------
 function startString(stage, ctrl) {
   const p = me();
-  const W = 360, H = 500, RAIL = 40, FLOOR = 470;
+  const W = 360, H = 480, RAIL = Math.round(H * 0.17), FLOOR = Math.round(H * 0.84);
+  const BG = 'img/bg/string.webp', CUTTER = 'img/ui/cutter.webp';
+  loadImg(BG); loadImg(CUTTER);
   stage.innerHTML = '<canvas class="mcanvas"></canvas><div class="mmsg"></div>';
   const cv = stage.querySelector('canvas'), msg = stage.querySelector('.mmsg');
   const ctx = setupCanvas(cv, W, H);
@@ -304,16 +306,14 @@ function startString(stage, ctrl) {
     const forced = p.pity >= 9;
     st.boxes = [0, 1, 2, 3, 4].map((i) => {
       const d = rollDoll({ minB: forced });
-      return { d, ax: 52 + i * 64, len: 140 + R(0, 4) * 22, cut: false, x: 0, y: 0, vx: 0, vy: 0, ph: Math.random() * 6 };
+      return { d, ax: 64 + i * 58, len: 110 + R(0, 5) * 22, cut: false, x: 0, y: 0, vx: 0, vy: 0, ph: Math.random() * 6 };
     });
     if (forced) say('🍀 행운 보장! 모두 B등급 이상이에요');
   }
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#fff6d6'); g.addColorStop(1, '#ffe0d2');
-    ctx.fillStyle = g; roundRect(ctx, 0, 0, W, H, 22); ctx.fill();
-    ctx.fillStyle = '#e6a07a'; ctx.fillRect(10, RAIL - 6, W - 20, 12);
+    if (imgOk(BG)) ctx.drawImage(IMGCACHE[BG].img, 0, 0, W, H);
+    else { ctx.fillStyle = '#fff1dc'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#e6a07a'; ctx.fillRect(10, RAIL - 6, W - 20, 12); }
     st.boxes.forEach((b) => {
       if (!b.cut) {
         const a = Math.sin(st.t * 1.4 + b.ph) * 0.07;
@@ -321,19 +321,28 @@ function startString(stage, ctrl) {
         ctx.strokeStyle = '#8b6b5a'; ctx.lineWidth = Math.max(1, (WIN[b.d.grade] + extra) / 6);
         ctx.beginPath(); ctx.moveTo(b.ax, RAIL); ctx.lineTo(b.x, b.y); ctx.stroke();
       }
-      const s = 56;
-      ctx.fillStyle = 'rgba(255,255,255,.85)'; roundRect(ctx, b.x - s / 2, b.y, s, s, 10); ctx.fill();
-      ctx.strokeStyle = GRADE_INFO[b.d.grade].text; ctx.lineWidth = 2; ctx.stroke();
-      drawDoll(ctx, b.d, b.x - s / 2 + 4, b.y + 2, s - 8, s - 8);
-      ctx.fillStyle = b.d.grade === 'SSS' ? '#ff4fa0' : GRADE_INFO[b.d.grade].text;
-      ctx.font = 'bold 14px Jua, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(b.d.grade, b.x, b.y + s + 16);
+      const s = 58;
+      if (gradeRank(b.d.grade) <= 1) {
+        const gl = ctx.createRadialGradient(b.x, b.y + s / 2, 4, b.x, b.y + s / 2, s);
+        gl.addColorStop(0, b.d.grade === 'SSS' ? 'rgba(255,140,220,.7)' : 'rgba(255,210,80,.7)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gl; ctx.fillRect(b.x - s, b.y - s / 2, s * 2, s * 2);
+      }
+      ctx.fillStyle = 'rgba(255,255,255,.55)'; roundRect(ctx, b.x - s / 2, b.y, s, s, 14); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+      drawDoll(ctx, b.d, b.x - s / 2 + 2, b.y + 1, s - 4, s - 4);
+      // 등급 리본
+      const gi = GRADE_INFO[b.d.grade], pw = 30, ph = 17, py = b.y + s - 6;
+      let fill = gi.color;
+      if (fill.startsWith('linear')) { const lg = ctx.createLinearGradient(b.x - pw / 2, 0, b.x + pw / 2, 0); ['#ff7eb3', '#ffd36e', '#7ee8fa', '#b388ff'].forEach((c, k) => lg.addColorStop(k / 3, c)); fill = lg; }
+      ctx.fillStyle = fill; roundRect(ctx, b.x - pw / 2, py, pw, ph, 8); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = gi.text; ctx.font = '13px Jua, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(b.d.grade, b.x, py + ph / 2 + 1); ctx.textBaseline = 'alphabetic';
     });
     // 가위
-    ctx.save(); ctx.translate(st.sx, RAIL); ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('✂️', 0, 0); ctx.restore();
-    if (st.cutFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${st.cutFlash})`; ctx.fillRect(st.sx - 3, RAIL, 6, 200); }
-    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(10, FLOOR, W - 20, 20);
+    if (st.phase === 'aim') { ctx.strokeStyle = 'rgba(255,79,154,.55)'; ctx.setLineDash([5, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(st.sx, RAIL + 22); ctx.lineTo(st.sx, FLOOR - 20); ctx.stroke(); ctx.setLineDash([]); }
+    if (imgOk(CUTTER)) ctx.drawImage(IMGCACHE[CUTTER].img, st.sx - 31, RAIL - 25, 62, 62);
+    else { ctx.save(); ctx.translate(st.sx, RAIL); ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('✂️', 0, 0); ctx.restore(); }
+    if (st.cutFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${st.cutFlash})`; ctx.fillRect(st.sx - 3, RAIL + 30, 6, 200); }
   }
   let last = performance.now(), raf = 0, alive = true, winner = null;
   function loop(now) {
@@ -344,7 +353,7 @@ function startString(stage, ctrl) {
     st.boxes.forEach((b) => {
       if (!b.cut) return;
       b.vy += 900 * dt; b.y += b.vy * dt; b.x += b.vx * dt;
-      if (b.y > FLOOR - 56) { b.y = FLOOR - 56; b.vx = 0; if (st.phase === 'falling' && b === winner) { st.phase = 'landed'; SFX.drop(); setTimeout(done, 350); } }
+      if (b.y > FLOOR - 58) { b.y = FLOOR - 58; b.vx = 0; if (st.phase === 'falling' && b === winner) { st.phase = 'landed'; SFX.drop(); setTimeout(done, 350); } }
     });
     draw();
     raf = requestAnimationFrame(loop);

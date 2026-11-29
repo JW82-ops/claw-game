@@ -91,6 +91,7 @@ RENDER.title = () => {
   if (!FAILED.has(IMG.logo)) { logo.style.backgroundImage = `url("${IMG.logo}")`; logo.textContent = ''; } else logo.textContent = '인형뽑기 대작전';
 };
 RENDER.select = () => {
+  setBg($('#scr-select'), 'img/bg/select.webp');
   $$('.pcard').forEach((b) => {
     const pi = b.querySelector('.pimg');
     if (!FAILED.has(IMG.body[b.dataset.p])) { pi.style.backgroundImage = `url("${IMG.body[b.dataset.p]}")`; pi.textContent = ''; }
@@ -128,9 +129,10 @@ function openMachine(id, opts = {}) {
   show('machine');
   $('#machineTitle').textContent = MACHINES[id].name + (opts.boss ? ' ✨' : '');
   const stage = $('#machineStage'), ctrl = $('#machineCtrl');
+  $('#scr-machine').dataset.m = id;
   stage.className = 'mstage ' + id;
   const big = id === 'crane' || id === 'boss';
-  $('#machineTitle').style.display = big ? 'none' : '';
+  $('#machineTitle').style.display = big || id === 'string' ? 'none' : '';
   if (big) {
     stage.classList.add('is3d');
     try { MACHINE_STOP = window.startCrane25D(stage, ctrl, opts) || null; return; } catch (e) { console.warn('크레인 화면 오류, 기본 화면으로 전환', e); }
