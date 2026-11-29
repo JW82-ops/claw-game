@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>인형뽑기 대작전</title>
 <meta name="theme-color" content="#ffd6e8">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/jalnan.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ssurround.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,9 +16,9 @@
   <button id="hudBack" class="hbtn">◀ 오락실</button>
   <div class="who"><div id="hudAvatar"></div><b id="hudName"></b></div>
   <div class="money">
-    <span class="pill">🪙 <b id="hudCoins">0</b></span>
-    <span class="pill">⭐ <b id="hudStars">0</b></span>
-    <button id="hudPiggy" class="pill">🐷 <b id="hudBank">0</b></button>
+    <span class="pill"><img class="ico" src="img/ui/ico-coin.webp" alt="코인"><b id="hudCoins">0</b></span>
+    <span class="pill"><img class="ico" src="img/ui/ico-star.webp" alt="행운별"><b id="hudStars">0</b></span>
+    <button id="hudPiggy" class="pill"><img class="ico" src="img/ui/ico-piggy.webp" alt="저금통"><b id="hudBank">0</b></button>
   </div>
 </header>
 
@@ -42,16 +41,16 @@
   </section>
 
   <section id="scr-lobby" class="screen bgscreen">
-    <div class="panel lobbytop">
-      <h2>🎪 오락실</h2>
-      <p id="pityInfo" class="sub"></p>
+    <div class="lobbyhead">
+      <img class="lobbylogo" src="img/ui/logo.webp" alt="인형뽑기 대작전">
+      <p id="pityInfo" class="ribbon"></p>
     </div>
     <div id="machineList" class="machines"></div>
     <nav class="dock">
-      <button data-go="bank"><span>🏦</span>은행</button>
-      <button data-go="shelf"><span>🧸</span>진열장</button>
-      <button data-go="book"><span>📖</span>도감</button>
-      <button data-go="exchange"><span>🔄</span>교환소</button>
+      <button data-go="bank"><img src="img/ui/ico-coins.webp" alt="">은행</button>
+      <button data-go="shelf"><img src="img/ui/ico-shelf.webp" alt="">진열장</button>
+      <button data-go="book"><img src="img/ui/ico-book.webp" alt="">도감</button>
+      <button data-go="exchange"><img src="img/ui/ico-gift.webp" alt="">교환소</button>
     </nav>
   </section>
 
@@ -63,8 +62,8 @@
           <b id="bankerName">엄마 은행</b>
           <p id="bankerSay" class="bubble"></p>
           <div class="crow left">
-            <button class="mini bankerbtn" data-b="mom">👩 엄마 은행</button>
-            <button class="mini bankerbtn" data-b="dad">🧔 아빠 은행</button>
+            <button class="mini bankerbtn" data-b="mom"><img class="bface" src="img/char/face-mom.webp" alt="">엄마</button>
+            <button class="mini bankerbtn" data-b="dad"><img class="bface" src="img/char/face-dad.webp" alt="">아빠</button>
           </div>
         </div>
       </div>
@@ -80,18 +79,18 @@
   </section>
 
   <section id="scr-shelf" class="screen bgscreen">
-    <div class="panel"><h2>🧸 나의 진열장</h2><p id="shelfCount" class="sub"></p></div>
+    <div class="panel"><h2>나의 진열장</h2><p id="shelfCount" class="sub"></p></div>
     <div id="shelfGrid"></div>
   </section>
 
   <section id="scr-book" class="screen bgscreen">
-    <div class="panel"><h2>📖 인형 도감</h2><p id="bookProgress" class="sub"></p></div>
+    <div class="panel"><h2>인형 도감</h2><p id="bookProgress" class="sub"></p></div>
     <div id="bookTabs" class="chips"></div>
     <div id="bookGrid" class="panel grid9"></div>
   </section>
 
   <section id="scr-exchange" class="screen bgscreen">
-    <div class="panel"><h2>🔄 인형 교환소</h2>
+    <div class="panel"><h2>인형 교환소</h2>
       <p class="sub">같은 인형 <b>3개</b>를 합치면 한 등급 높은 인형으로! 남는 인형은 <b id="exSib">언니</b>에게 선물할 수도 있어요.</p></div>
     <div id="exList" class="panel"></div>
   </section>

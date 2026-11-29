@@ -74,8 +74,8 @@ function dailyCheck() {
   const node = h(`<div class="daily">
     <div class="scene"></div>
     <h2>${first ? `${PLAYERS[P].name}, 인형뽑기 대작전에 온 걸 환영해!` : `${PLAYERS[P].name}, 오늘도 왔구나!`}</h2>
-    <p>🎁 오늘의 출석 용돈 <b>코인 3개</b></p>
-    ${interest ? `<p>🐷 저금통 이자 <b>+${interest}코인</b> (저금통에 ${p.bank}코인)</p>` : '<p class="sub">저금통에 코인을 넣어 두면 매일 이자가 붙어요!</p>'}
+    <p>${ICO('gift')} 오늘의 출석 용돈 <b>${ICO('coin')} 3개</b></p>
+    ${interest ? `<p>${ICO('piggy')} 저금통 이자 <b>+${interest}코인</b> (저금통에 ${p.bank}코인)</p>` : '<p class="sub">저금통에 코인을 넣어 두면 매일 이자가 붙어요!</p>'}
     <button class="big ok">좋아요!</button></div>`);
   setBg(node.querySelector('.scene'), IMG.scene.allowance);
   node.querySelector('.ok').onclick = closeModal;
@@ -97,7 +97,7 @@ RENDER.select = () => {
     if (!FAILED.has(IMG.body[b.dataset.p])) { pi.style.backgroundImage = `url("${IMG.body[b.dataset.p]}")`; pi.textContent = ''; }
     else pi.textContent = b.dataset.p === 'jia' ? '🎀' : '🎹';
     const p = S.players[b.dataset.p];
-    b.querySelector('.pinfo').textContent = `🪙 ${p.coins} · 🧸 ${Object.keys(p.col).length}/${DOLLS.length}`;
+    b.querySelector('.pinfo').innerHTML = `${ICO('coin')} ${p.coins} &nbsp; ${ICO('shelf')} ${Object.keys(p.col).length}/${DOLLS.length}`;
   });
 };
 
@@ -113,7 +113,7 @@ RENDER.lobby = () => {
       <div class="mimg"></div>
       <b>${m.name}</b>
       <small>${m.desc}</small>
-      <span class="tag">${id === 'boss' ? (p.boss.done ? '이번 주 완료' : p.boss.passed ? '도전 가능!' : '🔒 퀴즈 3개') : `🪙 ${m.cost}`}</span>
+      <span class="tag">${id === 'boss' ? (p.boss.done ? '이번 주 완료' : p.boss.passed ? '도전 가능!' : `${ICO('crown')} 전설`) : `${ICO('coin')} ${m.cost}`}</span>
     </button>`);
     const mi = card.querySelector('.mimg');
     if (!FAILED.has(IMG.machine[id])) mi.style.backgroundImage = `url("${IMG.machine[id]}")`; else mi.textContent = { crane: '🕹️', gacha: '🎰', string: '✂️', boss: '👑' }[id];
@@ -121,7 +121,7 @@ RENDER.lobby = () => {
     wrap.appendChild(card);
   });
   const pity = $('#pityInfo');
-  pity.textContent = p.pity >= 9 ? '🍀 다음 뽑기는 B등급 이상 보장!' : `🍀 ${10 - p.pity}번 안에 B등급 이상이 꼭 나와요`;
+  pity.textContent = p.pity >= 9 ? '다음 뽑기는 B등급 이상 보장!' : `${10 - p.pity}번 안에 B등급 이상이 꼭 나와요!`;
 };
 
 // ---------- 기계 화면 ----------
@@ -274,7 +274,7 @@ function nextQuestion() {
 }
 function flyCoins(n) {
   for (let i = 0; i < Math.min(n, 8); i++) {
-    const c = h('<div class="flycoin">🪙</div>');
+    const c = h(`<div class="flycoin">${ICO('coin')}</div>`);
     c.style.left = 40 + Math.random() * 20 + '%';
     c.style.animationDelay = i * 0.08 + 's';
     document.body.appendChild(c);
@@ -417,12 +417,12 @@ function openPiggy() {
   const node = h(`<div class="piggy">
     <div class="pig"></div>
     <h2>🐷 ${PLAYERS[P].name}의 저금통</h2>
-    <div class="pigrow"><div>지갑<br><b class="w">${p.coins}</b>🪙</div><div>저금통<br><b class="b">${p.bank}</b>🪙</div></div>
+    <div class="pigrow"><div>지갑<br>${ICO('coin')}<b class="w">${p.coins}</b></div><div>저금통<br>${ICO('piggy')}<b class="b">${p.bank}</b></div></div>
     <p class="sub">저금통에 넣어 두면 <b>매일 10% 이자</b>가 붙어요 (최소 1코인).<br>10코인을 넣으면 내일 11코인이 돼요!</p>
     <div class="crow"><button class="mini" data-a="in1">1개 넣기</button><button class="mini" data-a="in5">5개 넣기</button><button class="mini" data-a="inAll">모두 넣기</button></div>
     <div class="crow"><button class="mini" data-a="out1">1개 꺼내기</button><button class="mini" data-a="out5">5개 꺼내기</button><button class="mini" data-a="outAll">모두 꺼내기</button></div>
   </div>`);
-  node.querySelector('.pig').appendChild(imgEl(iconSrc(2), '', '🐷'));
+  node.querySelector('.pig').appendChild(imgEl(icoSrc('piggy'), '', '🐷'));
   node.querySelectorAll('button[data-a]').forEach((b) => {
     b.onclick = () => {
       const a = b.dataset.a;
@@ -462,7 +462,7 @@ function parentReport() {
       return `<tr><td>${s}</td><td>${st.c}/${st.t}</td><td><div class="bar"><i style="width:${pct}%"></i></div></td><td>${st.t ? pct + '%' : '-'}</td><td>Lv.${p.lvl[s] || 1}</td></tr>`;
     }).join('');
     const card = h(`<div class="repcard"><h3>${PLAYERS[pid].name} (${PLAYERS[pid].grade})</h3>
-      <p>🪙 지갑 ${p.coins} · 🐷 저금통 ${p.bank} · ⭐ 행운별 ${p.stars} · 🧸 도감 ${Object.keys(p.col).length}/${DOLLS.length} · 🎮 뽑기 ${p.plays}회</p>
+      <p>코인 ${p.coins} · 🐷 저금통 ${p.bank} · ⭐ 행운별 ${p.stars} · 🧸 도감 ${Object.keys(p.col).length}/${DOLLS.length} · 🎮 뽑기 ${p.plays}회</p>
       <table>${rows}</table>
       <div class="crow"><button class="mini add">🎁 용돈 +10코인</button><button class="mini reset">처음부터 다시</button></div></div>`);
     card.querySelector('.add').onclick = () => { p.coins += 10; save(); toast(`${PLAYERS[pid].name}에게 10코인을 줬어요`); parentReport(); };

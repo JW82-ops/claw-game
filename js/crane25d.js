@@ -166,7 +166,7 @@
       if (fill.startsWith('linear')) { const lg = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0); ['#ff7eb3', '#ffd36e', '#7ee8fa', '#b388ff'].forEach((c, i) => lg.addColorStop(i / 3, c)); fill = lg; }
       ctx.fillStyle = fill; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.roundRect(x - w / 2, y - h, w, h, h / 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = info.text; ctx.font = `${Math.round(17 * s + 4)}px Jua, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = info.text; ctx.font = `${Math.round(17 * s + 4)}px Jalnan, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(o.d.grade, x, y - h / 2 + 1);
       ctx.restore();
     }
@@ -222,7 +222,7 @@
       ctx.save();
       ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.strokeStyle = boss ? '#f5b800' : '#ff8fbf'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 16); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#7a6690'; ctx.font = '13px Jua, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#7a6690'; ctx.font = '13px Jalnan, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('위에서 본 모습', mx + mw / 2, my + 17);
       const ix = mx + 10, iy = my + 24, iw = mw - 20, ih = mh - 32;
       ctx.fillStyle = boss ? '#efe2ff' : '#f3ecff'; ctx.beginPath(); ctx.roundRect(ix, iy, iw, ih, 8); ctx.fill();
@@ -349,8 +349,8 @@
         <button class="grabbtn">잡기!</button>
       </div>
       <div class="crow">
-        <button class="big start">${boss ? '👑 보스 도전 시작!' : `🪙 코인 ${MACHINES.crane.cost}개 넣기`}</button>
-        <button class="big lucky">⭐ 행운 찬스</button>
+        <button class="big start">${boss ? `${ICO('crown')} 보스 도전 시작!` : `${ICO('coin')} 코인 ${MACHINES.crane.cost}개 넣기`}</button>
+        <button class="big lucky">${ICO('star')} 행운 찬스</button>
       </div>`;
     const dks = ctrl.querySelectorAll('.dk'), bGrab = ctrl.querySelector('.grabbtn'), bStart = ctrl.querySelector('.start'), bLucky = ctrl.querySelector('.lucky');
     dks.forEach((b) => {
@@ -383,7 +383,7 @@
 
     fillPit();
     if (boss) say('전설의 인형이 기다려요! 기회는 3번 ✨');
-    else if (!(p.pity >= 9)) say('코인을 넣으면 시작해요! 오른쪽 위 지도를 보고 노려 봐요');
+    else if (!(p.pity >= 9)) say('코인을 넣으면 시작! 오른쪽 위 지도를 봐요');
     sync();
     raf = requestAnimationFrame(frame);
     return () => { alive = false; cancelAnimationFrame(raf); window.removeEventListener('keydown', key); window.removeEventListener('keyup', key); };

@@ -11,7 +11,8 @@ const IMG = {
 // 표정: 0 기쁨, 1 놀람, 2 아쉬움/다독임, 3 응원/코인 주기
 const exprSrc = (who, i) => `img/char/expr-${who}-${i}.webp`;
 const capsuleSrc = (i) => `img/ui/capsule-${i}.webp`;
-const iconSrc = (i) => `img/ui/icon-${i}.webp`;
+const icoSrc = (n) => `img/ui/ico-${n}.webp`;
+const ICO = (n, alt = '') => `<img class="ico" src="img/ui/ico-${n}.webp" alt="${alt}">`;
 const subjSrc = (i) => `img/ui/subj-${i}.webp`;
 
 const IMGCACHE = {};

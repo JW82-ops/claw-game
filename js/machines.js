@@ -3,7 +3,7 @@ const MACHINES = {
   crane: { name: '집게 크레인', cost: 3, desc: '집게를 움직여 인형을 잡아요', type: '실력' },
   gacha: { name: '캡슐 가챠', cost: 2, desc: '레버를 돌리면 캡슐이 나와요', type: '행운' },
   string: { name: '줄 자르기', cost: 2, desc: '타이밍 맞춰 줄을 싹둑!', type: '타이밍' },
-  boss: { name: '레전드 보스', cost: 0, desc: '일주일에 한 번! 퀴즈 3개 통과', type: '전설' },
+  boss: { name: '레전드 보스', cost: 0, desc: '주 1회! 퀴즈 3개 통과', type: '전설' },
 };
 
 function rollGrade(opts = {}) {
@@ -69,7 +69,7 @@ function startCrane(stage, ctrl, opts) {
     ctx.fillStyle = '#b9a6d6'; ctx.fillRect(14, 30, W - 28, 10);
     // 배출구
     ctx.fillStyle = '#7c6a9c'; roundRect(ctx, 10, FLOOR - 70, CHUTE - 14, 80, 10); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Jua, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Jalnan, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('출구', 10 + (CHUTE - 14) / 2, FLOOR - 30);
     ctx.fillStyle = '#e7d9f7'; ctx.fillRect(CHUTE - 4, FLOOR - 90, 8, 100);
     // 바닥
@@ -78,7 +78,7 @@ function startCrane(stage, ctrl, opts) {
     st.dolls.forEach((o) => {
       if (o.gone || o === st.held) return;
       drawDoll(ctx, o.d, o.x - o.s / 2, o.y - o.s / 2, o.s, o.s);
-      ctx.fillStyle = GRADE_INFO[o.d.grade].text; ctx.font = 'bold 12px Jua, sans-serif';
+      ctx.fillStyle = GRADE_INFO[o.d.grade].text; ctx.font = 'bold 12px Jalnan, sans-serif';
       ctx.fillText(o.d.grade, o.x, o.y + o.s / 2 + 2);
     });
     // 집게
@@ -96,7 +96,7 @@ function startCrane(stage, ctrl, opts) {
     // 유리 반사
     ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(W - 60, 50, 16, H - 120);
     if (st.phase === 'move') {
-      ctx.fillStyle = st.timer < 5 ? '#ff4d6d' : '#7c6a9c'; ctx.font = 'bold 20px Jua, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillStyle = st.timer < 5 ? '#ff4d6d' : '#7c6a9c'; ctx.font = 'bold 20px Jalnan, sans-serif'; ctx.textAlign = 'right';
       ctx.fillText(`⏱ ${Math.ceil(st.timer)}`, W - 18, 70); ctx.textAlign = 'center';
     }
   }
@@ -209,7 +209,7 @@ function startCrane(stage, ctrl, opts) {
     </div>
     <div class="crow">
       <button class="big start">${boss ? '보스 도전 시작!' : `코인 ${MACHINES.crane.cost}개로 시작`}</button>
-      <button class="big lucky">⭐ 행운 찬스 (별 5개)</button>
+      <button class="big lucky">행운 찬스 ⭐5</button>
     </div>`;
   const bStart = ctrl.querySelector('.start'), bLucky = ctrl.querySelector('.lucky'), bGrab = ctrl.querySelector('.grab');
   const arrows = ctrl.querySelectorAll('.arrow');
@@ -256,7 +256,7 @@ function startGacha(stage, ctrl) {
     </div><div class="mmsg">레버를 돌려 캡슐을 뽑아요!</div>`;
   const mach = stage.querySelector('.gacha-machine'), out = stage.querySelector('.gacha-out'), msg = stage.querySelector('.mmsg');
   if (!FAILED.has(IMG.machine.gacha)) mach.style.backgroundImage = `url("${IMG.machine.gacha}")`; else mach.textContent = '🎰';
-  ctrl.innerHTML = `<div class="crow"><button class="big spin">🔄 돌리기 (코인 ${MACHINES.gacha.cost}개)</button><button class="big lucky">⭐ 행운 찬스</button></div>`;
+  ctrl.innerHTML = `<div class="crow"><button class="big spin">돌리기 ${ICO('coin')} ${MACHINES.gacha.cost}</button><button class="big lucky">${ICO('star')} 행운 찬스</button></div>`;
   const bSpin = ctrl.querySelector('.spin'), bLucky = ctrl.querySelector('.lucky');
   let busy = false;
   const sync = () => { bSpin.disabled = busy; bLucky.style.display = p.stars >= 5 ? '' : 'none'; bLucky.disabled = busy; };
@@ -335,7 +335,7 @@ function startString(stage, ctrl) {
       let fill = gi.color;
       if (fill.startsWith('linear')) { const lg = ctx.createLinearGradient(b.x - pw / 2, 0, b.x + pw / 2, 0); ['#ff7eb3', '#ffd36e', '#7ee8fa', '#b388ff'].forEach((c, k) => lg.addColorStop(k / 3, c)); fill = lg; }
       ctx.fillStyle = fill; roundRect(ctx, b.x - pw / 2, py, pw, ph, 8); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = gi.text; ctx.font = '13px Jua, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = gi.text; ctx.font = '13px Jalnan, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(b.d.grade, b.x, py + ph / 2 + 1); ctx.textBaseline = 'alphabetic';
     });
     // 가위
@@ -386,7 +386,7 @@ function startString(stage, ctrl) {
   }
   ctrl.innerHTML = `
     <div class="crow"><button class="cbtn cut">✂️ 싹둑!</button></div>
-    <div class="crow"><button class="big start">코인 ${MACHINES.string.cost}개로 시작</button><button class="big lucky">⭐ 행운 찬스</button></div>`;
+    <div class="crow"><button class="big start">${ICO('coin')} 코인 ${MACHINES.string.cost}개 넣기</button><button class="big lucky">${ICO('star')} 행운 찬스</button></div>`;
   const bCut = ctrl.querySelector('.cut'), bStart = ctrl.querySelector('.start'), bLucky = ctrl.querySelector('.lucky');
   function sync() {
     bCut.disabled = st.phase !== 'aim';
