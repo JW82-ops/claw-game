@@ -45,7 +45,12 @@
       <img class="lobbylogo" src="img/ui/logo.webp" alt="인형뽑기 대작전">
       <p id="pityInfo" class="ribbon"></p>
     </div>
-    <div id="machineList" class="machines"></div>
+    <div class="carousel">
+      <button class="carr prev" aria-label="이전 게임"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div id="machineList" class="slides"></div>
+      <button class="carr next" aria-label="다음 게임"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 4l8 8-8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div id="slideDots" class="dots"></div>
     <nav class="dock">
       <button data-go="bank"><img src="img/ui/ico-coins.webp" alt="">은행</button>
       <button data-go="shelf"><img src="img/ui/ico-shelf.webp" alt="">진열장</button>

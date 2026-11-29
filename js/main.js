@@ -102,27 +102,75 @@ RENDER.select = () => {
 };
 
 // ---------- 로비 ----------
+const GAME_INFO = {
+  crane: { type: '실력', color: 'pink', bg: 'img/bg/lobby.webp', line: '집게를 앞·뒤·좌·우로 움직여서 인형을 잡아요!',
+    steps: [['coin', '코인 3개 넣기'], ['magnifier', '십자 버튼으로 위치 맞추기'], ['trophy', '잡기! 누르면 출구로 쏙']] },
+  gacha: { type: '행운', color: 'purple', bg: 'img/bg/gacha.webp', line: '레버를 돌리면 캡슐이 데구르르! 뭐가 나올까?',
+    steps: [['coin', '코인 2개 넣기'], ['star', '레버 돌리기'], ['gift', '캡슐을 톡! 눌러서 열기']] },
+  string: { type: '타이밍', color: 'orange', bg: 'img/bg/string.webp', line: '움직이는 가위가 줄 위에 오면 싹둑!',
+    steps: [['coin', '코인 2개 넣기'], ['heart', '갖고 싶은 상자 고르기'], ['trophy', '가위가 줄 위에서 싹둑!']] },
+  boss: { type: '전설', color: 'gold', bg: 'img/bg/pit-boss.webp', line: 'SS·SSS 인형만 있는 전설의 기계! 주 1회!',
+    steps: [['book', '어려운 퀴즈 3개 연속 정답'], ['crown', '집게 기회 3번'], ['chest', '전설 인형 손에 넣기']] },
+};
+let LOBBY_IDX = 0;
 RENDER.lobby = () => {
-  setBg($('#scr-lobby'), IMG.bg.lobby);
-  const wrap = $('#machineList');
-  wrap.innerHTML = '';
   const p = me();
   if (p.boss.week !== weekKey()) { p.boss = { week: weekKey(), passed: false, tries: 0, done: false }; save(); }
-  Object.entries(MACHINES).forEach(([id, m]) => {
-    const card = h(`<button class="mcard ${id}">
-      <div class="mimg"></div>
-      <b>${m.name}</b>
-      <small>${m.desc}</small>
-      <span class="tag">${id === 'boss' ? (p.boss.done ? '이번 주 완료' : p.boss.passed ? '도전 가능!' : `${ICO('crown')} 전설`) : `${ICO('coin')} ${m.cost}`}</span>
-    </button>`);
-    const mi = card.querySelector('.mimg');
-    if (!FAILED.has(IMG.machine[id])) mi.style.backgroundImage = `url("${IMG.machine[id]}")`; else mi.textContent = { crane: '🕹️', gacha: '🎰', string: '✂️', boss: '👑' }[id];
-    card.onclick = () => { SFX.click(); id === 'boss' ? openBoss() : openMachine(id); };
-    wrap.appendChild(card);
+  const wrap = $('#machineList'), dots = $('#slideDots');
+  wrap.innerHTML = ''; dots.innerHTML = '';
+  const ids = Object.keys(MACHINES);
+  ids.forEach((id, i) => {
+    const m = MACHINES[id], g = GAME_INFO[id];
+    let cost = `${ICO('coin')} ${m.cost}개`, btn = '플레이!';
+    if (id === 'boss') {
+      cost = p.boss.done ? '완료' : p.boss.passed ? '통과!' : `${ICO('coin')} 3개`;
+      btn = p.boss.done ? '다음 주에!' : p.boss.passed ? '보스 도전!' : '퀴즈 도전!';
+    }
+    const slide = h(`<div class="slide c-${g.color}">
+      <div class="gcard">
+        <div class="gtop"><span class="gtype">${g.type}</span><b class="gname">${m.name}</b></div>
+        <img class="gmach" src="${IMG.machine[id]}" alt="">
+        <p class="gline">${g.line}</p>
+        <ol class="gsteps">${g.steps.map(([ic, t], k) => `<li><span class="gnum">${k + 1}</span>${ICO(ic)}<span>${t}</span></li>`).join('')}</ol>
+        <div class="gfoot"><span class="gcost">${cost}</span><button class="big gplay" ${id === 'boss' && p.boss.done ? 'disabled' : ''}>${btn}</button></div>
+      </div></div>`);
+    slide.querySelector('.gplay').onclick = () => { SFX.click(); LOBBY_IDX = i; id === 'boss' ? openBoss() : openMachine(id); };
+    wrap.appendChild(slide);
+    const dot = h(`<button class="dot" aria-label="${m.name}"></button>`);
+    dot.onclick = () => goSlide(i);
+    dots.appendChild(dot);
   });
   const pity = $('#pityInfo');
   pity.textContent = p.pity >= 9 ? '다음 뽑기는 B등급 이상 보장!' : `${10 - p.pity}번 안에 B등급 이상이 꼭 나와요!`;
+  requestAnimationFrame(() => goSlide(LOBBY_IDX, true));
 };
+function goSlide(i, instant) {
+  const wrap = $('#machineList'), n = wrap.children.length;
+  LOBBY_IDX = (i + n) % n;
+  wrap.scrollTo({ left: LOBBY_IDX * wrap.clientWidth, behavior: instant ? 'auto' : 'smooth' });
+  markSlide();
+}
+function markSlide() {
+  const ids = Object.keys(MACHINES), id = ids[LOBBY_IDX];
+  $$('#slideDots .dot').forEach((d, k) => d.classList.toggle('on', k === LOBBY_IDX));
+  const sec = $('#scr-lobby');
+  sec.style.backgroundImage = `linear-gradient(rgba(255,240,250,.25), rgba(255,240,250,.45)), url("${GAME_INFO[id].bg}")`;
+  sec.dataset.c = GAME_INFO[id].color;
+}
+function bindCarousel() {
+  const wrap = $('#machineList');
+  let t = 0;
+  wrap.addEventListener('scroll', () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const i = Math.round(wrap.scrollLeft / wrap.clientWidth);
+      if (i !== LOBBY_IDX) { LOBBY_IDX = i; markSlide(); SFX.move(); }
+    }, 80);
+  });
+  $('.carr.prev').onclick = () => { SFX.click(); goSlide(LOBBY_IDX - 1); };
+  $('.carr.next').onclick = () => { SFX.click(); goSlide(LOBBY_IDX + 1); };
+  window.addEventListener('resize', () => CUR === 'lobby' && goSlide(LOBBY_IDX, true));
+}
 
 // ---------- 기계 화면 ----------
 function openMachine(id, opts = {}) {
@@ -491,6 +539,7 @@ function confetti() {
 
 // ---------- 시작 ----------
 function bind() {
+  bindCarousel();
   $('#btnStart').onclick = () => { SFX.click(); show('select'); };
   $('#btnParent').onclick = () => { SFX.click(); openParent(); };
   $$('.pcard').forEach((b) => (b.onclick = () => { SFX.click(); P = b.dataset.p; show('lobby'); dailyCheck(); }));
