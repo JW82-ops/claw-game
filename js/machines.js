@@ -272,7 +272,7 @@ function startGacha(stage, ctrl) {
     SFX.move(); setTimeout(SFX.move, 200); setTimeout(SFX.move, 400);
     setTimeout(() => {
       SFX.drop();
-      const cap = cropEl(IMG.sheet.capsule, 3, 3, CAPSULE_IDX[d.grade], '🥚', 'capsule drop');
+      const cap = imgEl(capsuleSrc(CAPSULE_IDX[d.grade]), 'capsule drop', '🥚');
       if (d.grade === 'SSS' || d.grade === 'SS') cap.classList.add('glow');
       out.appendChild(cap);
       msg.textContent = '캡슐을 눌러서 열어 보세요!';

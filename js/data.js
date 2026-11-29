@@ -118,14 +118,12 @@ THEMES.forEach((t) => {
 const DOLL = Object.fromEntries(DOLLS.map((d) => [d.id, d]));
 const themeOf = (id) => THEMES.find((t) => t.id === id);
 
+const dollSrc = (d) => `img/dolls/${d.theme}-${d.idx}.webp`;
 function dollEl(d, cls) {
-  const t = themeOf(d.theme);
-  const [c, r] = GRID[t.grid];
-  return cropEl(IMG.sheet[d.theme], c, r, d.idx, d.emoji, 'doll ' + (cls || ''));
+  return imgEl(dollSrc(d), 'doll ' + (cls || ''), d.emoji);
 }
 function drawDoll(ctx, d, x, y, w, h) {
-  const [c, r] = GRID[themeOf(d.theme).grid];
-  drawCell(ctx, IMG.sheet[d.theme], c, r, d.idx, x, y, w, h, d.emoji);
+  drawImg(ctx, dollSrc(d), x, y, w, h, d.emoji);
 }
 function gradePill(g) {
   const s = document.createElement('span');

@@ -35,7 +35,7 @@ function updateHud() {
   $('#hudName').textContent = PLAYERS[P].name;
   const av = $('#hudAvatar');
   av.innerHTML = '';
-  av.appendChild(cropEl(IMG.expr[P], 2, 2, 0, P === 'jia' ? '🎀' : '🎹', 'av'));
+  av.appendChild(imgEl(IMG.face[P], 'av', P === 'jia' ? '🎀' : '🎹'));
 }
 function spendCoins(n) {
   const p = me();
@@ -129,8 +129,18 @@ function openMachine(id, opts = {}) {
   $('#machineTitle').textContent = MACHINES[id].name + (opts.boss ? ' ✨' : '');
   const stage = $('#machineStage'), ctrl = $('#machineCtrl');
   stage.className = 'mstage ' + id;
+  const use3D = (id === 'crane' || id === 'boss') && window.startCrane3D && webglOK();
+  $('#machineTitle').style.display = use3D ? 'none' : '';
+  if (use3D) {
+    stage.classList.add('is3d');
+    try { MACHINE_STOP = window.startCrane3D(stage, ctrl, opts) || null; return; } catch (e) { console.warn('3D 실패, 2D로 전환', e); }
+  }
   const starters = { crane: startCrane, gacha: startGacha, string: startString, boss: startCrane };
   MACHINE_STOP = starters[id](stage, ctrl, opts) || null;
+}
+
+function webglOK() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
 }
 
 // ---------- 레전드 보스: 퀴즈 3연속 ----------
@@ -215,7 +225,7 @@ RENDER.bank = () => {
   [{ id: '섞어서', icon: -1 }, ...SUBJECTS].forEach((s) => {
     const b = h(`<button class="chip ${BANK_SUBJ === s.id ? 'on' : ''}"><span class="ic"></span>${s.id}</button>`);
     const ic = b.querySelector('.ic');
-    if (s.icon >= 0) cropInto(ic, IMG.sheet.subjects, 3, 2, s.icon, ['📖', '🔢', '🔤', '📜', '🔬', '💡'][s.icon]);
+    if (s.icon >= 0) ic.appendChild(imgEl(subjSrc(s.icon), '', ['📖', '🔢', '🔤', '📜', '🔬', '💡'][s.icon]));
     else ic.textContent = '🎲';
     b.onclick = () => { BANK_SUBJ = s.id; SFX.click(); RENDER.bank(); };
     chips.appendChild(b);
@@ -226,7 +236,7 @@ function bankerFace(expr) {
   const p = me();
   const el = $('#bankerFace');
   el.innerHTML = '';
-  el.appendChild(cropEl(IMG.expr[p.banker], 2, 2, expr, p.banker === 'mom' ? '👩' : '🧔', 'face'));
+  el.appendChild(imgEl(exprSrc(p.banker, expr), 'face', p.banker === 'mom' ? '👩' : '🧔'));
   $('#bankerName').textContent = p.banker === 'mom' ? '엄마 은행' : '아빠 은행';
 }
 function nextQuestion() {
@@ -414,7 +424,7 @@ function openPiggy() {
     <div class="crow"><button class="mini" data-a="in1">1개 넣기</button><button class="mini" data-a="in5">5개 넣기</button><button class="mini" data-a="inAll">모두 넣기</button></div>
     <div class="crow"><button class="mini" data-a="out1">1개 꺼내기</button><button class="mini" data-a="out5">5개 꺼내기</button><button class="mini" data-a="outAll">모두 꺼내기</button></div>
   </div>`);
-  cropInto(node.querySelector('.pig'), IMG.sheet.icons, 4, 3, 2, '🐷');
+  node.querySelector('.pig').appendChild(imgEl(iconSrc(2), '', '🐷'));
   node.querySelectorAll('button[data-a]').forEach((b) => {
     b.onclick = () => {
       const a = b.dataset.a;
@@ -497,7 +507,7 @@ function bind() {
 window.addEventListener('DOMContentLoaded', () => {
   bind();
   $('#loading').classList.add('on');
-  preloadAll(8000).then(() => {
+  preloadAll(DOLLS.map(dollSrc), 8000).then(() => {
     $('#loading').classList.remove('on');
     show('title');
   });
